@@ -113,5 +113,53 @@ namespace TASKS.Services
             return task;
 
         }
+
+        public async Task<List<TaskDto>> CreateTasksFromTextAsync(int userId, string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return new List<TaskDto>();
+            }
+
+            // Split by newline and filter empty lines
+            var lines = text
+                .Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None)
+                .Where(line => !string.IsNullOrWhiteSpace(line))
+                .ToList();
+
+            if (lines.Count == 0)
+            {
+                return new List<TaskDto>();
+            }
+
+            var tasks = new List<TaskItem>();
+
+            foreach (var line in lines)
+            {
+                var task = new TaskItem
+                {
+                    Title = line.Trim(),
+                    Description = "",
+                    Status = 0,
+                    UserId = userId,
+                    CreatedAt = DateTime.Now
+                };
+
+                tasks.Add(task);
+            }
+
+            // Add all tasks at once
+            _context.Tasks.AddRange(tasks);
+            await _context.SaveChangesAsync();
+
+            // Return as DTOs
+            return tasks.Select(t => new TaskDto
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+                Status = t.Status
+            }).ToList();
+        }
     }
 }

@@ -4,19 +4,25 @@ import {
   Typography,
   Button,
   CircularProgress,
-  ListItemSecondaryAction
+  ListItemSecondaryAction,
+  Snackbar,
+  Alert as MuiAlert
 } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import SpeedIcon from "@mui/icons-material/Speed";
 
 import {
   getTasks,
   deleteTask,
   createTask,
-  updateTask
+  updateTask,
+  createTasksFromText
 } from "../api/tasksService";
 
 import TaskCard from "../components/tasks/TaskCard";
 import TaskForm from "../components/tasks/TaskForm";
 import ConfirmDialog from "../components/common/ConfirmDialog";
+import QuickTaskDialog from "../components/tasks/QuickTaskDialog";
 
 function Dashboard() {
 
@@ -30,6 +36,17 @@ function Dashboard() {
   // Delete dialog
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
+
+  // Quick Task Dialog
+  const [quickTaskOpen, setQuickTaskOpen] = useState(false);
+  const [quickTaskLoading, setQuickTaskLoading] = useState(false);
+
+  // Notification
+  const [notification, setNotification] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
 
   // =========================
   // Load tasks
@@ -106,6 +123,40 @@ function Dashboard() {
   };
 
   // =========================
+  // Quick Task Creation
+  // =========================
+  const handleQuickTaskSubmit = async (text) => {
+    try {
+      setQuickTaskLoading(true);
+      const response = await createTasksFromText(text);
+      const createdCount = response.data.length;
+
+      setNotification({
+        open: true,
+        message: `${createdCount} משימות נוצרו בהצלחה!`,
+        severity: "success",
+      });
+
+      setQuickTaskOpen(false);
+      loadTasks();
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "שגיאה ביצירת המשימות";
+
+      setNotification({
+        open: true,
+        message: errorMessage,
+        severity: "error",
+      });
+      throw err;
+    } finally {
+      setQuickTaskLoading(false);
+    }
+  };
+
+  // =========================
   // Loading
   // =========================
   if (loading) {
@@ -160,32 +211,56 @@ function Dashboard() {
           נהל את המשימות שלך בקלות וביעילות 📋
         </Typography>
 
-        {/* Add button */}
-        <Button
-          variant="contained"
-          sx={{
-            mb: 4,
-            bgcolor: '#ffffff',
-            color: '#667eea',
-            fontWeight: 'bold',
-            padding: '12px 32px',
-            fontSize: '16px',
-            borderRadius: '8px',
-            boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-            '&:hover': {
-              bgcolor: '#f5f5f5',
-              boxShadow: '0 6px 20px rgba(0,0,0,0.3)',
-              transform: 'translateY(-2px)',
-            },
-            transition: 'all 0.3s ease',
-          }}
-          onClick={() => {
-            setEditTask(null);
-            setFormOpen(true);
-          }}
-        >
-          + הוספת משימה
-        </Button>
+        {/* Add buttons */}
+        <Box sx={{ display: 'flex', gap: 2, mb: 4, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            sx={{
+              bgcolor: '#ffffff',
+              color: '#667eea',
+              fontWeight: 'bold',
+              padding: '12px 32px',
+              fontSize: '16px',
+              borderRadius: '8px',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+              '&:hover': {
+                bgcolor: '#f5f5f5',
+                boxShadow: '0 6px 20px rgba(0,0,0,0.3)',
+                transform: 'translateY(-2px)',
+              },
+              transition: 'all 0.3s ease',
+            }}
+            onClick={() => {
+              setEditTask(null);
+              setFormOpen(true);
+            }}
+          >
+            הוספת משימה
+          </Button>
+
+          <Button
+            variant="outlined"
+            startIcon={<SpeedIcon />}
+            sx={{
+              borderColor: '#ffffff',
+              color: '#ffffff',
+              fontWeight: 'bold',
+              padding: '12px 32px',
+              fontSize: '16px',
+              borderRadius: '8px',
+              '&:hover': {
+                borderColor: '#f5f5f5',
+                bgcolor: 'rgba(255,255,255,0.1)',
+                transform: 'translateY(-2px)',
+              },
+              transition: 'all 0.3s ease',
+            }}
+            onClick={() => setQuickTaskOpen(true)}
+          >
+            הזנה בקליק
+          </Button>
+        </Box>
 
         {/* Tasks list */}
         <Box
@@ -257,6 +332,30 @@ function Dashboard() {
         onConfirm={handleConfirmDelete}
         onClose={() => setConfirmOpen(false)}
       />
+
+      {/* Quick Task Dialog */}
+      <QuickTaskDialog
+        open={quickTaskOpen}
+        onClose={() => setQuickTaskOpen(false)}
+        onSubmit={handleQuickTaskSubmit}
+        loading={quickTaskLoading}
+      />
+
+      {/* Notification Snackbar */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={6000}
+        onClose={() => setNotification({ ...notification, open: false })}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <MuiAlert
+          onClose={() => setNotification({ ...notification, open: false })}
+          severity={notification.severity}
+          sx={{ width: '100%' }}
+        >
+          {notification.message}
+        </MuiAlert>
+      </Snackbar>
 
     </Box>
   );

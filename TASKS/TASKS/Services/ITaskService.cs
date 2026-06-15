@@ -15,6 +15,7 @@ namespace TASKS.Services
 
         Task<TaskItem?> UpdateTask(int id, TaskItem updatedTask);
         Task<TaskItem?> DeleteTask(int id);
+        Task<List<TaskDto>> CreateTasksFromTextAsync(int userId, string text);
     }
 
 }

@@ -51,3 +51,10 @@ export const deleteTask = (id) => {
   return api.delete(`/tasks/${id}`);
 };
 
+// Create multiple tasks from text (one task per line)
+export const createTasksFromText = (text) => {
+  return api.post("/tasks/bulk", {
+    text,
+  });
+};
+

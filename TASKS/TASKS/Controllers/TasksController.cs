@@ -162,5 +162,33 @@ namespace TASKS.Controllers
                 return Unauthorized(new { message = ex.Message });
             }
         }
+
+        // POST: api/tasks/bulk
+        // Create multiple tasks from text input (one task per line)
+        [HttpPost("bulk")]
+        public async Task<IActionResult> CreateFromText([FromBody] CreateTasksFromTextDto request)
+        {
+            try
+            {
+                if (request == null || string.IsNullOrWhiteSpace(request.Text))
+                    return BadRequest(new { message = "Text content is required." });
+
+                var userId = GetUserIdFromToken();
+                var createdTasks = await _taskService.CreateTasksFromTextAsync(userId, request.Text);
+
+                if (createdTasks.Count == 0)
+                    return BadRequest(new { message = "No valid tasks found in the provided text." });
+
+                return Ok(createdTasks);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while creating tasks.", details = ex.Message });
+            }
+        }
     }
 }
