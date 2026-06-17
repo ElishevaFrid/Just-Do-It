@@ -1,0 +1,16 @@
+[33mb191d0b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mAI_FEUTER[m[33m)[m HEAD@{0}: commit: restore work without API key
+[33m5628b7f[m HEAD@{1}: reset: moving to 5628b7f
+[33mba5d456[m HEAD@{2}: reset: moving to ba5d456
+[33ma19868b[m[33m ([m[1;31morigin/AI_FEUTER[m[33m)[m HEAD@{3}: reset: moving to a19868b
+[33m5628b7f[m HEAD@{4}: reset: moving to 5628b7f
+[33m5628b7f[m HEAD@{5}: reset: moving to HEAD~1
+[33mba5d456[m HEAD@{6}: commit: remove API keys and fix env handling
+[33m5628b7f[m HEAD@{7}: commit: backup before moving to Cursor
+[33ma19868b[m[33m ([m[1;31morigin/AI_FEUTER[m[33m)[m HEAD@{8}: commit: add quick task option
+[33ma556833[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{9}: checkout: moving from main to AI_FEUTER
+[33ma556833[m[33m ([m[1;31morigin/main[m[33m, [m[1;32mmain[m[33m)[m HEAD@{10}: commit: fix bug on delete and edit and desighn new css
+[33m329e127[m HEAD@{11}: commit: create token login
+[33ma9368e4[m HEAD@{12}: commit: fix structure - remove nested git
+[33mc9ba03a[m HEAD@{13}: commit (merge): Merge branch 'main' of https://github.com/SHEIVY/Just-Do-It
+[33m6e3ad80[m HEAD@{14}: Branch: renamed refs/heads/master to refs/heads/main
+[33m6e3ad80[m HEAD@{16}: commit (initial): Initial commit - server + client
