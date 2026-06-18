@@ -29,6 +29,7 @@ import {
   fetchWorkspaces,
   fetchInvitations,
   respondToInvitation,
+  createWorkspace,
   setSelectedWorkspaceId,
 } from "../store/userSlice";
 
@@ -45,6 +46,7 @@ function WorkspaceManagement() {
   const [responding, setResponding] = useState(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newWorkspaceName, setNewWorkspaceName] = useState("");
+  const [creating, setCreating] = useState(false);
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [selectedWorkspaceForInvite, setSelectedWorkspaceForInvite] =
@@ -106,15 +108,27 @@ function WorkspaceManagement() {
       return;
     }
 
-    // TODO: Call API to create workspace
-    setNotification({
-      open: true,
-      message: "יצירת סביבה: בקרוב יתווסף.",
-      severity: "info",
-    });
+    try {
+      setCreating(true);
+      await dispatch(createWorkspace(newWorkspaceName.trim())).unwrap();
 
-    setCreateDialogOpen(false);
-    setNewWorkspaceName("");
+      setNotification({
+        open: true,
+        message: "הסביבה נוצרה בהצלחה! 🎉",
+        severity: "success",
+      });
+
+      setCreateDialogOpen(false);
+      setNewWorkspaceName("");
+    } catch (err) {
+      setNotification({
+        open: true,
+        message: typeof err === "string" ? err : "שגיאה ביצירת הסביבה.",
+        severity: "error",
+      });
+    } finally {
+      setCreating(false);
+    }
   };
 
   const handleInviteUser = async () => {
@@ -490,9 +504,10 @@ function WorkspaceManagement() {
           <Button
             onClick={handleCreateWorkspace}
             variant="contained"
+            disabled={creating}
             sx={{ background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" }}
           >
-            צור
+            {creating ? "יוצר..." : "צור"}
           </Button>
         </DialogActions>
       </Dialog>

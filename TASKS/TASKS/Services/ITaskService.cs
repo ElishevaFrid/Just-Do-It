@@ -16,6 +16,8 @@ namespace TASKS.Services
         Task<bool> IsUserWorkspaceMember(int workspaceId, int userId);
         Task<TaskItem?> UpdateTask(int id, TaskItem updatedTask);
         Task<TaskItem?> DeleteTask(int id);
+        Task<TaskItem?> UpdateTaskPriority(int id, string priority);
+        Task<TaskItem?> UpdateTaskStatus(int id, int status);
         Task<List<TaskDto>> CreateTasksFromTextAsync(int userId, string text, int? workspaceId = null);
         Task<List<TaskDto>> CreateTasksFromSmartTextAsync(int userId, string text, int? workspaceId = null);
     }

@@ -162,7 +162,62 @@ namespace TASKS.Controllers
                 return Unauthorized(new { message = ex.Message });
             }
         }
+        [HttpPatch("{id}/status")]
+        public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateTaskStatusDto dto)
+        {
+            var userId = GetUserIdFromToken();
 
+            var existingTask = await _taskService.GetTaskById(id);
+            if (existingTask == null)
+                return NotFound();
+
+            // הרשאות (אותו לוגיקה שלך)
+            if (existingTask.WorkspaceId.HasValue)
+            {
+                var isMember = await _taskService.IsUserWorkspaceMember(existingTask.WorkspaceId.Value, userId);
+                if (!isMember) return Forbid();
+            }
+            else if (existingTask.UserId != userId)
+            {
+                return Forbid();
+            }
+
+            var result = await _taskService.UpdateTaskStatus(id, dto.Status);
+            return Ok(result);
+        }
+        [HttpPatch("{id}/priority")]
+        public async Task<IActionResult> UpdatePriority(int id, [FromBody] UpdateTaskPriorityDto priority)
+        { 
+            try
+            {
+                
+                var userId = GetUserIdFromToken();
+
+                var existingTask = await _taskService.GetTaskById(id);
+                if (existingTask == null)
+                    return NotFound(new { message = "Task not found." });
+
+                // הרשאות (אותו לוגיקה כמו Update)
+                if (existingTask.WorkspaceId.HasValue)
+                {
+                    var isMember = await _taskService.IsUserWorkspaceMember(existingTask.WorkspaceId.Value, userId);
+                    if (!isMember)
+                        return Forbid("No permission.");
+                }
+                else if (existingTask.UserId != userId)
+                {
+                    return Forbid("No permission.");
+                }
+
+                var result = await _taskService.UpdateTaskPriority(id, priority.Priority);
+
+                return Ok(result);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { message = ex.Message });
+            }
+        }
         // DELETE: api/tasks/{id}
         // Delete task - verify access through ownership or workspace membership.
         [HttpDelete("{id}")]

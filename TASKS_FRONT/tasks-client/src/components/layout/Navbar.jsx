@@ -18,6 +18,11 @@ import { clearAuth } from "../../store/userSlice";
 import SettingsIcon from "@mui/icons-material/Settings";
 import GroupsIcon from "@mui/icons-material/Groups";
 import DashboardIcon from "@mui/icons-material/Dashboard";
+import {
+  APP_BAR_HEIGHT,
+  PRIMARY_GRADIENT,
+  SIDEBAR_WIDTH,
+} from "./layoutConstants";
 
 function Navbar() {
   const currentUser = useAppSelector((state) => state.user.currentUser);
@@ -63,15 +68,19 @@ function Navbar() {
   return (
     <AppBar
       position="fixed"
+      elevation={0}
       sx={{
         backgroundColor: "#ffffff",
         color: "#333",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-        width: "calc(100% - 240px)",
-        mr: "240px",
+        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.05)",
+        left: 0,
+        right: `${SIDEBAR_WIDTH}px`,
+        width: `calc(100% - ${SIDEBAR_WIDTH}px)`,
+        height: APP_BAR_HEIGHT,
+        zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >
-      <Toolbar>
+      <Toolbar sx={{ minHeight: `${APP_BAR_HEIGHT}px !important` }}>
         <Box
           display="flex"
           justifyContent="space-between"
@@ -84,17 +93,17 @@ function Navbar() {
             </Typography>
             <Divider orientation="vertical" flexItem sx={{ my: 1 }} />
             <Chip
-              icon={<DashboardIcon />}
+              icon={<DashboardIcon sx={{ color: "#fff !important" }} />}
               label={activeWorkspaceName}
               sx={{
-                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                background: PRIMARY_GRADIENT,
                 color: "#fff",
                 fontWeight: "bold",
               }}
             />
             {invitations.length > 0 && (
               <Chip
-                icon={<GroupsIcon />}
+                icon={<GroupsIcon sx={{ color: "#fff !important" }} />}
                 label={`${invitations.length} הזמנות`}
                 sx={{
                   background: "#ff9800",
@@ -106,22 +115,20 @@ function Navbar() {
           </Box>
 
           <Box display="flex" alignItems="center" gap={2}>
-            <Typography>
-              שלום {currentUser?.firstName} 👋
-            </Typography>
+            <Typography>שלום {currentUser?.firstName} 👋</Typography>
 
             <IconButton
               onClick={handleMenuOpen}
               size="small"
               sx={{
                 p: 0,
-                '&:hover': {
-                  backgroundColor: 'rgba(25, 118, 210, 0.08)',
-                  borderRadius: '8px',
+                "&:hover": {
+                  backgroundColor: "rgba(25, 118, 210, 0.08)",
+                  borderRadius: "8px",
                 },
               }}
             >
-              <Avatar sx={{ bgcolor: '#1976d2', width: 40, height: 40 }}>
+              <Avatar sx={{ bgcolor: "#1976d2", width: 40, height: 40 }}>
                 {currentUser?.firstName?.charAt(0)?.toUpperCase()}
               </Avatar>
             </IconButton>
@@ -131,12 +138,12 @@ function Navbar() {
               open={open}
               onClose={handleMenuClose}
               anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
+                vertical: "bottom",
+                horizontal: "right",
               }}
               transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
+                vertical: "top",
+                horizontal: "right",
               }}
             >
               <MenuItem disabled>
@@ -152,14 +159,12 @@ function Navbar() {
                 <SettingsIcon sx={{ mr: 1, fontSize: 20 }} />
                 הגדרות
               </MenuItem>
-              <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+              <MenuItem onClick={handleLogout} sx={{ color: "error.main" }}>
                 התנתקות
               </MenuItem>
             </Menu>
           </Box>
-
         </Box>
-
       </Toolbar>
     </AppBar>
   );

@@ -29,6 +29,47 @@ namespace TASKS.Controllers
             return userId;
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateWorkspace([FromBody] CreateWorkspaceRequest request)
+        {
+            try
+            {
+                if (request == null || string.IsNullOrWhiteSpace(request.Name))
+                    return BadRequest(new { message = "Workspace name is required." });
+
+                var userId = GetUserIdFromToken();
+                var workspace = new Workspace
+                {
+                    Name = request.Name.Trim(),
+                    CreatedByUserId = userId,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.Workspaces.Add(workspace);
+                await _context.SaveChangesAsync();
+
+                _context.WorkspaceMembers.Add(new WorkspaceMember
+                {
+                    WorkspaceId = workspace.Id,
+                    UserId = userId,
+                    Role = WorkspaceRole.Owner,
+                    JoinedAt = DateTime.UtcNow
+                });
+                await _context.SaveChangesAsync();
+
+                return Ok(new WorkspaceDto
+                {
+                    Id = workspace.Id,
+                    Name = workspace.Name,
+                    CreatedByUserId = userId
+                });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { message = ex.Message });
+            }
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetWorkspaces()
         {
@@ -150,6 +191,11 @@ namespace TASKS.Controllers
         public class InvitationResponse
         {
             public bool Accepted { get; set; }
+        }
+
+        public class CreateWorkspaceRequest
+        {
+            public string Name { get; set; } = string.Empty;
         }
     }
 }

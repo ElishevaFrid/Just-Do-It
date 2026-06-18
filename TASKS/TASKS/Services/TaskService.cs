@@ -205,7 +205,28 @@ namespace TASKS.Services
                 Status = t.Status
             }).ToList();
         }
+        public async Task<TaskItem?> UpdateTaskStatus(int id, int status)
+        {
+            var task = await _context.Tasks.FindAsync(id);
+            if (task == null) return null;
 
+            task.Status = status;
+            await _context.SaveChangesAsync();
+
+            return task;
+        }
+        public async Task<TaskItem?> UpdateTaskPriority(int id, string priority)
+        {
+            var task = await _context.Tasks.FindAsync(id);
+
+            if (task == null)
+                return null;
+
+            task.Priority = priority;
+
+            await _context.SaveChangesAsync();
+            return task;
+        }
         // Added: create tasks using AI parser (implements ITaskService)
         public async Task<List<TaskDto>> CreateTasksFromSmartTextAsync(int userId, string text, int? workspaceId = null)
         {

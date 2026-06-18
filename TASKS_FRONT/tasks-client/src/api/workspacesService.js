@@ -13,3 +13,7 @@ export const respondToInvitation = (invitationId, accepted) => {
     accepted,
   });
 };
+
+export const createWorkspace = (name) => {
+  return api.post("/workspaces", { name });
+};

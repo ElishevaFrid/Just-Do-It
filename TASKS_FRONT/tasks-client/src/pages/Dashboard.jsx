@@ -19,6 +19,8 @@ import {
   deleteTask,
   createTask,
   updateTask,
+  updateTaskPriority,
+  updateTaskStatus,
   createTasksFromSmartText,
 } from "../api/tasksService";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -110,6 +112,50 @@ function Dashboard() {
     setEditTask(task);
     setFormOpen(true);
   };
+  const onToggleComplete = async (task) => {
+    try {
+      const newStatus = task.status === 2 ? 1 : 2;
+
+      await updateTaskStatus(task.id, newStatus);
+
+      setTasks(prev =>
+        prev.map(t =>
+          t.id === task.id
+            ? { ...t, status: newStatus }
+            : t
+        )
+      );
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  const handleChangeStatus = async (task, newStatus) => {
+    try {
+      await updateTask(task.id, { status: newStatus });
+
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === task.id ? { ...t, status: newStatus } : t
+        )
+      );
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  const handleChangePriority = async (task, newPriority) => {
+    try {
+      await updateTaskPriority(task.id, newPriority)
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === task.id
+            ? { ...t, priority: newPriority }
+            : t
+        )
+      );
+    }
+
+    catch (err) { }
+  }
 
   // =========================
   // Delete flow
@@ -338,6 +384,8 @@ function Dashboard() {
                   task={task}
                   onDelete={handleDeleteClick}
                   onEdit={handleEdit}
+                  onChangeStatus={handleChangeStatus}
+                  onChangePriority={handleChangePriority}
                 />
               </Box>
             ))

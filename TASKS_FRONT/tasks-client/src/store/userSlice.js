@@ -4,6 +4,7 @@ import {
   getWorkspaces,
   getWorkspaceInvitations,
   respondToInvitation as respondToInvitationApi,
+  createWorkspace as createWorkspaceApi,
 } from '../api/workspacesService';
 
 const getStoredActiveWorkspaceId = () => {
@@ -159,6 +160,22 @@ export const respondToInvitation = createAsyncThunk(
   }
 );
 
+export const createWorkspace = createAsyncThunk(
+  'user/createWorkspace',
+  async (name, { rejectWithValue }) => {
+    try {
+      const response = await createWorkspaceApi(name);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          'Unable to create workspace.'
+      );
+    }
+  }
+);
+
 const userSlice = createSlice({
   name: 'user',
   initialState,
@@ -266,6 +283,10 @@ const userSlice = createSlice({
         }
 
         localStorage.setItem('invitations', JSON.stringify(state.invitations));
+      })
+      .addCase(createWorkspace.fulfilled, (state, action) => {
+        state.workspaces = [...state.workspaces, action.payload];
+        localStorage.setItem('workspaces', JSON.stringify(state.workspaces));
       });
   },
 });
