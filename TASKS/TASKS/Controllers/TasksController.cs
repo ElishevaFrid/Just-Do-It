@@ -250,6 +250,27 @@ namespace TASKS.Controllers
                 return Unauthorized(new { message = ex.Message });
             }
         }
+        [HttpPost("{id}/comments")]
+        public async Task<IActionResult> AddComment(int id, [FromBody] CreateTaskCommentDto dto)
+        {
+            var userId = GetUserIdFromToken();
+
+            var task = await _taskService.GetTaskById(id);
+            if (task == null)
+                return NotFound();
+
+            var comment = new TaskComment
+            {
+                TaskItemId = id,
+                Text = dto.Text,
+                UserId = userId,
+                UserName = User.Identity?.Name ?? "User"
+            };
+
+            await _taskService.AddComment(comment);
+
+            return Ok(comment);
+        }
 
         // POST: api/tasks/bulk
         // Create multiple tasks from text input (one task per line)

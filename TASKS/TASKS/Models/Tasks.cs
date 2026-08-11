@@ -37,5 +37,6 @@ namespace TASKS.Models
         public User? User { get; set; }
 
         public Workspace? Workspace { get; set; }
+        public List<TaskComment> Comments { get; set; } = new();
     }
 }

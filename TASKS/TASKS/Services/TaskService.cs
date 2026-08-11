@@ -148,7 +148,12 @@ namespace TASKS.Services
             return task;
 
         }
-
+        public async Task<TaskComment> AddComment(TaskComment comment)
+        {
+            _context.TaskComments.Add(comment);
+            await _context.SaveChangesAsync();
+            return comment;
+        }
         public async Task<List<TaskDto>> CreateTasksFromTextAsync(int userId, string text, int? workspaceId = null)
         {
             if (string.IsNullOrWhiteSpace(text))
