@@ -7,12 +7,14 @@ import {
   Checkbox,
   Menu,
   MenuItem,
+  Stack,
+  useTheme,
 } from "@mui/material";
 import { useState } from "react";
-
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 
 import {
   TASK_STATUS,
@@ -20,47 +22,77 @@ import {
   TASK_STATUS_COLOR,
 } from "../../constants/taskStatus";
 
+const PRIORITY_MAP = {
+  High: { label: "גבוה", color: "#EF4444" },
+  Medium: { label: "בינוני", color: "#F59E0B" },
+  Low: { label: "נמוך", color: "#22C55E" },
+  Critical: { label: "קריטי", color: "#EF4444" },
+};
+
+const priorities = Object.keys(PRIORITY_MAP);
+
+const getPriorityAccent = (priority) => {
+  return PRIORITY_MAP[priority]?.color ?? "#94A3B8";
+};
+
+const formatDueLabel = (dueDate, status) => {
+  if (!dueDate) return "ללא תאריך יעד";
+  const date = new Date(dueDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const formatted = date.toLocaleDateString("he-IL", {
+    day: "numeric",
+    month: "short",
+  });
+
+  if (status !== TASK_STATUS.DONE && date < today) {
+    return `אחרון ${formatted}`;
+  }
+
+  return formatted;
+};
+
 function TaskCard({
   task,
   onDelete,
   onEdit,
   onChangeStatus,
   onChangePriority,
+  onOpenDetails,
 }) {
+  const theme = useTheme();
+  const [menuAnchor, setMenuAnchor] = useState(null);
   const [statusAnchor, setStatusAnchor] = useState(null);
   const [priorityAnchor, setPriorityAnchor] = useState(null);
 
   const statusOpen = Boolean(statusAnchor);
   const priorityOpen = Boolean(priorityAnchor);
+  const menuOpen = Boolean(menuAnchor);
 
   const isDone = task.status === TASK_STATUS.DONE;
+  const isOverdue =
+    task.dueDate &&
+    new Date(task.dueDate) < new Date() &&
+    task.status !== TASK_STATUS.DONE;
+  const priorityColor = getPriorityAccent(task.priority);
 
-  const priorities = ["Low", "Medium", "High", "Critical"];
+  const handleMenuClose = () => setMenuAnchor(null);
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case "Low":
-        return "#22c55e";
-      case "Medium":
-        return "#3b82f6";
-      case "High":
-        return "#f59e0b";
-      case "Critical":
-        return "#ef4444";
-      default:
-        return "#9ca3af";
-    }
+  const handleEditClick = () => {
+    onEdit?.(task);
+    handleMenuClose();
   };
 
-  const priorityColor = getPriorityColor(task.priority);
+  const handleDeleteClick = () => {
+    onDelete?.(task.id);
+    handleMenuClose();
+  };
 
-  // ===== STATUS =====
   const handleStatusChange = (newStatus) => {
     onChangeStatus(task, newStatus);
     setStatusAnchor(null);
   };
 
-  // ===== PRIORITY =====
   const handlePriorityChange = (p) => {
     onChangePriority(task, p);
     setPriorityAnchor(null);
@@ -71,120 +103,127 @@ function TaskCard({
       elevation={0}
       sx={{
         p: 2.5,
+        minWidth: { xs: 260, sm: 280, md: 320 },
+        maxWidth: 320,
+        flex: "0 0 auto",
         borderRadius: 3,
-        border: "1px solid rgba(0,0,0,0.06)",
+        border: "1px solid #E2E8F0",
         position: "relative",
-        opacity: isDone ? 0.65 : 1,
-        backgroundColor: isDone ? "#f9fafb" : "#fff",
+        opacity: isDone ? 0.75 : 1,
+        backgroundColor: isDone ? "#F8FAFC" : "#FFFFFF",
         transition: "all 0.2s ease",
-        "&:hover": {
-          transform: "translateY(-3px)",
-          boxShadow: "0 12px 30px rgba(0,0,0,0.12)",
+        cursor: "default",
+        '&:hover': {
+          transform: "translateY(-2px)",
+          boxShadow: "0 16px 40px rgba(15, 23, 42, 0.08)",
         },
       }}
     >
-      {/* LEFT PRIORITY BAR */}
       <Box
         sx={{
           position: "absolute",
-          left: 0,
           top: 0,
           bottom: 0,
-          width: "5px",
+          width: 4,
           backgroundColor: priorityColor,
+          borderTopRightRadius: theme.direction === "rtl" ? 0 : 12,
+          borderBottomRightRadius: theme.direction === "rtl" ? 0 : 12,
+          borderTopLeftRadius: theme.direction === "rtl" ? 12 : 0,
+          borderBottomLeftRadius: theme.direction === "rtl" ? 12 : 0,
+          right: theme.direction === "rtl" ? "auto" : 0,
+          left: theme.direction === "rtl" ? 0 : "auto",
         }}
       />
 
-      {/* HEADER */}
-      <Box display="flex" justifyContent="space-between">
-        {/* LEFT SIDE */}
-        <Box display="flex" gap={1.2} alignItems="flex-start">
-          {/* STATUS CHECKBOX */}
+      <Box display="flex" alignItems="flex-start" justifyContent="space-between" gap={2}>
+        <Box display="flex" gap={1} alignItems="flex-start" sx={{ width: "100%" }}>
           <Checkbox
             checked={isDone}
             onChange={() =>
-              onChangeStatus(
-                task,
-                isDone ? TASK_STATUS.TODO : TASK_STATUS.DONE
-              )
+              onChangeStatus(task, isDone ? TASK_STATUS.TODO : TASK_STATUS.DONE)
             }
+            sx={{ mt: 0.5, p: 0.5 }}
           />
-
-          <Box>
+          <Box
+            sx={{ width: "100%", cursor: "pointer" }}
+            onClick={() => onOpenDetails?.(task)}
+          >
             <Typography
-              fontWeight={600}
+              variant="subtitle1"
+              fontWeight={700}
               sx={{
                 textDecoration: isDone ? "line-through" : "none",
+                mb: 0.75,
+                color: isDone ? "text.disabled" : "text.primary",
               }}
             >
               {task.title}
             </Typography>
-
             <Typography
               variant="body2"
-              color="text.secondary"
+              color={isDone ? "text.disabled" : "text.secondary"}
               sx={{
-                textDecoration: isDone ? "line-through" : "none",
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
               }}
             >
-              {task.description}
+              {task.description || "ללא תיאור"}
             </Typography>
           </Box>
         </Box>
 
-        {/* ACTIONS */}
-        <Box display="flex" gap={1}>
-          <IconButton onClick={() => onEdit(task)} size="small">
-            <EditIcon fontSize="small" />
-          </IconButton>
-
-          <IconButton
-            onClick={() => onDelete(task.id)}
-            size="small"
-            color="error"
-          >
-            <DeleteIcon fontSize="small" />
+        <Box>
+          <IconButton onClick={(event) => setMenuAnchor(event.currentTarget)} size="small">
+            <MoreVertIcon fontSize="small" />
           </IconButton>
         </Box>
       </Box>
 
-      {/* FOOTER */}
-      <Box
-        mt={2}
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-      >
-        {/* STATUS CHIP */}
+      <Stack direction="row" flexWrap="wrap" gap={1} mt={2}>
         <Chip
           label={TASK_STATUS_LABEL[task.status]}
+          size="small"
           onClick={(e) => setStatusAnchor(e.currentTarget)}
           sx={{
             backgroundColor: `${TASK_STATUS_COLOR[task.status]}20`,
             color: TASK_STATUS_COLOR[task.status],
             fontWeight: 600,
             cursor: "pointer",
+            borderRadius: 1.5,
           }}
         />
-
-        {/* PRIORITY */}
         <Chip
-          label={task.priority || "No Priority"}
+          label={task.priority ? PRIORITY_MAP[task.priority]?.label || task.priority : "ללא עדיפות"}
+          size="small"
           onClick={(e) => setPriorityAnchor(e.currentTarget)}
           sx={{
             backgroundColor: `${priorityColor}20`,
             color: priorityColor,
             fontWeight: 600,
             cursor: "pointer",
+            borderRadius: 1.5,
           }}
         />
+      </Stack>
 
-        <Typography variant="caption" color="text.secondary">
-          {new Date(task.createdAt).toLocaleDateString("he-IL")}
+      <Box mt={2} display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+        <Box display="flex" alignItems="center" gap={0.75}>
+          <CalendarTodayIcon sx={{ fontSize: 16, color: isOverdue ? "error.main" : "text.secondary" }} />
+          <Typography variant="caption" color={isOverdue ? "error.main" : "text.secondary"}>
+            {formatDueLabel(task.dueDate, task.status)}
+          </Typography>
+        </Box>
+        <Typography
+          variant="caption"
+          color={task.status === TASK_STATUS.DONE ? "success.main" : "text.secondary"}
+          sx={{ fontWeight: 600 }}
+        >
+          {TASK_STATUS_LABEL[task.status]}
         </Typography>
       </Box>
 
-      {/* STATUS MENU */}
       <Menu
         anchorEl={statusAnchor}
         open={statusOpen}
@@ -206,7 +245,17 @@ function TaskCard({
         ))}
       </Menu>
 
-      {/* PRIORITY MENU */}
+      <Menu anchorEl={menuAnchor} open={menuOpen} onClose={handleMenuClose}>
+        <MenuItem onClick={handleEditClick}>
+          <EditIcon fontSize="small" sx={{ mr: 1 }} />
+          ערוך
+        </MenuItem>
+        <MenuItem onClick={handleDeleteClick}>
+          <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
+          מחק
+        </MenuItem>
+      </Menu>
+
       <Menu
         anchorEl={priorityAnchor}
         open={priorityOpen}
@@ -219,11 +268,11 @@ function TaskCard({
                 width: 10,
                 height: 10,
                 borderRadius: "50%",
-                backgroundColor: getPriorityColor(p),
+                backgroundColor: getPriorityAccent(p),
                 mr: 1,
               }}
             />
-            {p}
+            {PRIORITY_MAP[p].label}
           </MenuItem>
         ))}
       </Menu>

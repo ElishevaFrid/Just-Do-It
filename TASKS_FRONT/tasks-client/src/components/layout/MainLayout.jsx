@@ -1,29 +1,35 @@
-import { Box, Toolbar } from "@mui/material";
+import { useState } from "react";
+import { Box, Toolbar, useMediaQuery, useTheme } from "@mui/material";
 
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-import { APP_BAR_HEIGHT, SIDEBAR_WIDTH } from "./layoutConstants";
+import { APP_BAR_HEIGHT, SIDEBAR_WIDTH, BACKGROUND_COLOR } from "./layoutConstants";
 
 function MainLayout({ children }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
+    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: BACKGROUND_COLOR }}>
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <Box
         sx={{
           display: "flex",
+          justifyContent: "center",
           flexDirection: "column",
-          flexGrow: 1,
+          flex: "1 1 0",
           minWidth: 0,
-          mr: `${SIDEBAR_WIDTH}px`,
+          pr: isMobile ? 0 : `${SIDEBAR_WIDTH}px`,
         }}
       >
-        <Navbar />
+        <Navbar onMenuClick={() => setSidebarOpen((open) => !open)} />
         <Toolbar />
         <Box
           component="main"
           sx={{
             flexGrow: 1,
-            p: 3,
-            backgroundColor: "#f5f7fb",
+            p: { xs: 2, md: 3 },
             minHeight: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
           }}
         >
@@ -31,7 +37,7 @@ function MainLayout({ children }) {
         </Box>
       </Box>
 
-      <Sidebar />
+
     </Box>
   );
 }
